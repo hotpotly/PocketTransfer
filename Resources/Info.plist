@@ -25,9 +25,9 @@
 	<key>CFBundlePackageType</key>
 	<string>APPL</string>
 	<key>CFBundleShortVersionString</key>
-	<string>0.3.0</string>
+	<string>0.4.0</string>
 	<key>CFBundleVersion</key>
-	<string>6</string>
+	<string>8</string>
 	<key>LSMinimumSystemVersion</key>
 	<string>15.0</string>
 	<key>LSApplicationCategoryType</key>
@@ -39,9 +39,9 @@
 	<key>NSBluetoothAlwaysUsageDescription</key>
 	<string>Osmotic uses Bluetooth to find your DJI camera and ask it to turn on its Wi-Fi.</string>
 	<key>NSLocalNetworkUsageDescription</key>
-	<string>Osmotic talks to your camera on its own Wi-Fi network (192.168.2.1) to list and download your files.</string>
+	<string>Pocket Transfer uses your camera’s Wi-Fi to browse and import media. It asks the camera to delete originals and companion files only after you confirm deletion.</string>
 	<key>NSRemovableVolumesUsageDescription</key>
-	<string>Osmotic reads the camera's card when you plug the camera in over USB, so it can copy your clips to the Mac.</string>
+	<string>Pocket Transfer imports media over USB or from a card reader. It removes originals and companion files from the card only after you confirm deletion.</string>
 	<key>NSDownloadsFolderUsageDescription</key>
 	<string>Osmotic saves your camera’s videos and photos to the DJI folder in Downloads.</string>
 	<key>NSCameraUsageDescription</key>

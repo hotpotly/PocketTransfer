@@ -4,7 +4,6 @@ import SwiftUI
 struct SettingsView: View {
     @Environment(AppModel.self) private var model
     @State private var folder = Preferences.downloadFolder
-    @State private var byDate = Preferences.organizeByDate
     @State private var sidecars = Preferences.includeSidecars
     @State private var restoreWifi = Preferences.restoreWifi
     @State private var disconnectWhenDone = Preferences.disconnectWhenDone
@@ -38,8 +37,6 @@ struct SettingsView: View {
                         }
                     }
                 }
-                Toggle("Sort into folders by date (YYYY-MM-DD)", isOn: $byDate)
-                    .onChange(of: byDate) { Preferences.organizeByDate = byDate }
                 Toggle("Include RAW (.DNG) and backup audio (.WAV) when present", isOn: $sidecars)
                     .onChange(of: sidecars) { Preferences.includeSidecars = sidecars }
                 Toggle("Play a sound and notify when downloads finish", isOn: $notifyWhenDone)

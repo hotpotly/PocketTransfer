@@ -33,11 +33,6 @@ enum Preferences {
         set { d.set(newValue.path, forKey: "downloadFolder") }
     }
 
-    static var organizeByDate: Bool {
-        get { d.object(forKey: "organizeByDate") as? Bool ?? true }  // day folders unless turned off
-        set { d.set(newValue, forKey: "organizeByDate") }
-    }
-
     static var includeSidecars: Bool {
         get { d.object(forKey: "includeSidecars") as? Bool ?? true }
         set { d.set(newValue, forKey: "includeSidecars") }
@@ -209,21 +204,7 @@ final class DownloadHistory {
 
 @MainActor
 enum DownloadPaths {
-    /// Where a file lands: the download folder, optionally inside a `YYYY-MM-DD` subfolder.
-    static func destination(
-        for f: CameraFile, root: URL = Preferences.downloadFolder,
-        byDate: Bool = Preferences.organizeByDate
-    ) -> URL {
-        var dir = root
-        // `YYYY-MM-DD` straight from the name's stamp (the camera's local date): no formatter per call —
-        // this runs for every file whenever the history is refreshed.
-        let t = Array(f.timestamp.utf8)
-        if byDate, t.count == 14 {
-            let day =
-                String(decoding: t[0..<4], as: UTF8.self) + "-" + String(decoding: t[4..<6], as: UTF8.self) + "-"
-                + String(decoding: t[6..<8], as: UTF8.self)
-            dir = dir.appendingPathComponent(day, isDirectory: true)
-        }
-        return dir.appendingPathComponent(f.localName)
+    static func destination(for f: CameraFile, root: URL = Preferences.downloadFolder) -> URL {
+        MediaExportPath.destination(for: f, root: root)
     }
 }

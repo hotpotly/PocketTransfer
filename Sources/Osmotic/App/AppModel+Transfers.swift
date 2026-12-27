@@ -83,9 +83,8 @@ extension AppModel {
             let activity = ProcessInfo.processInfo.beginActivity(
                 options: [.userInitiated, .idleSystemSleepDisabled], reason: "Downloading from the camera")
             let root = Preferences.downloadFolder
-            let byDate = Preferences.organizeByDate
             transferTask = Task { [weak self] in
-                await self?.runQueue(generation: gen, root: root, byDate: byDate)
+                await self?.runQueue(generation: gen, root: root)
                 ProcessInfo.processInfo.endActivity(activity)
                 if self?.transferGeneration == gen { self?.transferTask = nil }
             }
@@ -107,7 +106,7 @@ extension AppModel {
             ok: false, text: String(localized: "Download canceled. What already arrived is saved."))
     }
 
-    private func runQueue(generation gen: Int, root: URL, byDate: Bool) async {
+    private func runQueue(generation gen: Int, root: URL) async {
         var saved = 0
         func current() -> Bool { gen == transferGeneration && !Task.isCancelled }
         while current(), !queue.isEmpty {
@@ -116,7 +115,7 @@ extension AppModel {
             currentTransferId = f.id
             transfer?.currentBytes = 0
             transfer?.currentSize = max(0, size(of: f))
-            let dest = DownloadPaths.destination(for: f, root: root, byDate: byDate)
+            let dest = DownloadPaths.destination(for: f, root: root)
             log("transfer: \(f.name) → \(dest.path)")
             speedSample = (Date(), -1)  // seeded by the first report, which includes any resumed bytes
             if isCard {

@@ -4,7 +4,7 @@
 
 基于[Osmotic](https://github.com/smithplus/Osmotic)二次开发。原作made by [smithplus](https://smithplus.me)，本分支由[hotpotly](https://github.com/hotpotly)维护。非大疆官方软件，与DJI无隶属或背书关系。
 
-[下载macOS预览版](https://github.com/hotpotly/PocketTransfer/releases/tag/v0.3.0) · [中文使用说明书](docs/USER_GUIDE.zh-CN.md) · [编译指南](docs/BUILD.md) · [问题反馈](https://github.com/hotpotly/PocketTransfer/issues)
+[下载macOS预览版0.4.0](https://github.com/hotpotly/PocketTransfer/releases/tag/v0.4.0) · [中文使用说明书](docs/USER_GUIDE.zh-CN.md) · [编译指南](docs/BUILD.md) · [问题反馈](https://github.com/hotpotly/PocketTransfer/issues)
 
 ![macOS 15+](https://img.shields.io/badge/macOS-15%2B-222222)
 ![Apple silicon](https://img.shields.io/badge/Apple%20silicon-arm64-222222)
@@ -12,11 +12,14 @@
 
 ![Pocket Transfer素材界面，使用模拟数据](docs/images/pocket-transfer-library.png)
 
+**0.4.0更新**：缩短部分Wi-Fi连接失败后的重试等待，导入时直接保存到所选文件夹，新增手动删除原素材。导入不会自动清卡。**删除不可撤销，无线删除尚未实机验证，请先核对独立备份。**
+
 ## 能做什么
 
 - **无线导入**：蓝牙发现、配对，切换到相机Wi-Fi读取原始视频、照片和配套文件。
 - **USB-C导入**：读取以文件传输模式挂载的相机存储，也支持读卡器和手动选择DCIM目录。
-- **选择保存文件夹**：每批手动导入前选择目录，可按拍摄日期归档。
+- **选择保存文件夹**：每批手动导入前选择目录，视频直接保存到该目录，不创建日期子文件夹。
+- **删除原素材**：勾选并确认后删除相机或卡上的原素材，保留已导出的Mac副本。通过USB或读卡器删除JPG／JPEG时，同目录同名的DNG原片也会删除。[查看删除范围](docs/USER_GUIDE.zh-CN.md#删除相机或存储卡上的原素材)
 - **导入新增素材**：记录已导入文件，保留相机原文件；冲突时报错，不覆盖已有的不同文件。
 - **相机提醒**：已配对相机被发现时发送Mac通知，点击后连接并导入新增素材到上次选择的文件夹。
 - **菜单栏常驻**：关窗口不退出；完全退出后不再扫描。不会自动添加开机启动项。
@@ -26,7 +29,7 @@
 
 ## 安装与开始使用
 
-1. 下载Release中的`Pocket-Transfer-0.3.0-macOS-arm64.zip`，不是GitHub自动生成的“Source code”。
+1. 下载Release中的[`Pocket-Transfer-0.4.0-macOS-arm64.zip`](https://github.com/hotpotly/PocketTransfer/releases/download/v0.4.0/Pocket-Transfer-0.4.0-macOS-arm64.zip)，不是GitHub自动生成的“Source code”。
 2. 解压，将`Pocket Transfer.app`拖到“应用程序”，然后打开。
 3. 首次连接按需允许蓝牙、本地网络、定位、通知及目录访问；在相机屏幕确认配对。
 4. 选择素材，点击“导入所选”或“导入新增”，选择保存文件夹。

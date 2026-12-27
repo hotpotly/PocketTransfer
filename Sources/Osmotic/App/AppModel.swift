@@ -118,6 +118,8 @@ final class AppModel {
     var status = CameraStatus()
     var moreAvailable = false
     var loadingMore = false
+    var deletionBusy = false
+    var deletionInProgress = false
     var selection: Set<String> = []
     var filter: Filter = .all
     var downloaded: Set<String> = []

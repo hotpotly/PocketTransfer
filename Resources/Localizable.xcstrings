@@ -3018,6 +3018,193 @@
           }
         }
       }
+    },
+    "Delete": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar"
+          }
+        }
+      }
+    },
+    "Delete Originals": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminar originales"
+          }
+        }
+      }
+    },
+    "Deleting Originals": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Eliminando originales"
+          }
+        }
+      }
+    },
+    "Deletion Result": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Resultado de la eliminación"
+          }
+        }
+      }
+    },
+    "Delete %lld originals from %@?": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "¿Eliminar %lld originales de %@?"
+          }
+        }
+      }
+    },
+    "%lld selected originals are not marked as imported.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%lld originales seleccionados no figuran como importados."
+          }
+        }
+      }
+    },
+    "%lld files including companions will be removed.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminarán %lld archivos, incluidos los complementarios."
+          }
+        }
+      }
+    },
+    "This permanently deletes the selected originals and their companion files from the camera or card. It cannot be undone. Copies already exported to your Mac stay untouched.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Esto elimina permanentemente los originales seleccionados y sus archivos complementarios de la cámara o tarjeta. No se puede deshacer. Las copias exportadas a tu Mac quedan intactas."
+          }
+        }
+      }
+    },
+    "%lld of %lld originals confirmed deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se confirmó la eliminación de %lld de %lld originales."
+          }
+        }
+      }
+    },
+    "%lld source files removed, including companions.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminaron %lld archivos de origen, incluidos los complementarios."
+          }
+        }
+      }
+    },
+    "Deleted %lld originals.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se eliminaron %lld originales."
+          }
+        }
+      }
+    },
+    "These originals cannot be identified safely. Nothing was deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudieron identificar estos originales de forma segura. No se eliminó nada."
+          }
+        }
+      }
+    },
+    "The source changed. Reload the library before deleting.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cambió el origen. Volvé a cargar la biblioteca antes de eliminar."
+          }
+        }
+      }
+    },
+    "The camera's file list could not be verified. Nothing was deleted.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar la lista de archivos de la cámara. No se eliminó nada."
+          }
+        }
+      }
+    },
+    "The camera is not ready for deletion. Reconnect and try again.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara no está lista para eliminar. Reconectala y volvé a intentar."
+          }
+        }
+      }
+    },
+    "The camera refused deletion (code %lld).": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara rechazó la eliminación (código %lld)."
+          }
+        }
+      }
+    },
+    "The camera did not confirm deletion. The file may already be gone. Reconnect to check; no retry was sent.": {
+      "extractionState": "manual",
+      "localizations": {
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La cámara no confirmó la eliminación. Puede que el archivo ya no esté. Reconectala para comprobarlo; no se reenvió la orden."
+          }
+        }
+      }
     }
   },
   "version": "1.0"

@@ -197,14 +197,16 @@ public final class DatalinkTransport {
     }
 
     /// A command frame: receiver byte `(receiverId << 5) | receiverType`, sender App(0x02).
-    public func sendDuml(set: Int, cmd: Int, payload: [UInt8], receiverType: Int, receiverId: Int, cmdType: Int = 2) {
+    @discardableResult
+    public func sendDuml(set: Int, cmd: Int, payload: [UInt8], receiverType: Int, receiverId: Int, cmdType: Int = 2) -> Int {
         cmdCounter += 1
         let rt = DatalinkHeaders.routingHeader(
             seq: udpSeq, peerAck: windowModel == .mimo ? peerAckedTxSeq : nil,
             cmdCounter: cmdCounter, drone: false)
         let target = 0x02 | (((receiverId << 5) | receiverType) << 8)
         let type = (cmdType << 5) | (set << 8) | (cmd << 16)
-        let duml = DjiMessage(target: target, id: dumlSeq, type: type, payload: payload).encode()
+        let sequence = dumlSeq
+        let duml = DjiMessage(target: target, id: sequence, type: type, payload: payload).encode()
         dumlSeq = (dumlSeq + 1) & 0xFFFF
         let pkt =
             DatalinkHeaders.udpHeader(pktType: 0x05, payloadLen: rt.count + duml.count, sessionId: sessionId, seq: udpSeq) + rt
@@ -213,6 +215,7 @@ public final class DatalinkTransport {
             lastTxSeq = udpSeq
             advance()
         }
+        return sequence
     }
 
     private func advance() { udpSeq = (udpSeq + 8) & 0xFFFF }

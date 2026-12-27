@@ -79,7 +79,7 @@ struct LibraryView: View {
                     } else if model.visibleFiles.isEmpty {
                         trayMessage("Nothing to show here", "Try another view.")
                     } else {
-                        grid
+                        grid.disabled(model.deletionBusy)
                     }
                 }
                 .frame(maxWidth: .infinity, maxHeight: .infinity)
@@ -252,7 +252,7 @@ struct LibraryTopPlate: View {
                             Label(model.canEjectCard ? "Eject" : "Back", systemImage: model.canEjectCard ? "eject.fill" : "arrow.left")
                         }
                         .buttonStyle(.compactKey)
-                        .disabled(model.isTransferring)
+                        .disabled(model.isTransferring || model.deletionBusy)
                         .help("Unmount the card so the cable can come out")
                     } else {
                         Button {
@@ -261,6 +261,7 @@ struct LibraryTopPlate: View {
                             Label("Disconnect", systemImage: "eject.fill")
                         }
                         .buttonStyle(.compactKey)
+                        .disabled(model.deletionBusy)
                         .help("Release the camera and put the Mac back on your Wi-Fi")
                     }
                 }
@@ -292,10 +293,14 @@ struct ControlDeck: View {
                 if !model.selection.isEmpty {
                     Button("Deselect") { model.selection = [] }
                         .buttonStyle(.secondaryKey)
+                        .disabled(model.deletionBusy)
                         .help("Deselect all (esc)")
+                    Button("Delete") { model.requestDeleteOriginals(model.selectedFiles) }
+                        .buttonStyle(.secondaryKey)
+                        .disabled(!model.canDeleteOriginals)
                     Button("Download \(model.selection.count) selected") { model.downloadSelected() }
                         .buttonStyle(.primaryKey)
-                        .disabled(model.linkLost)
+                        .disabled(model.linkLost || model.deletionBusy)
                         .help("Download the selection (⌘D)")
                 } else {
                     let pending = model.newNotQueued.count
@@ -311,7 +316,7 @@ struct ControlDeck: View {
                         }
                     }
                     .buttonStyle(.primaryKey)
-                    .disabled(pending == 0 || model.linkLost)
+                    .disabled(pending == 0 || model.linkLost || model.deletionBusy)
                     .help("Download everything that isn't in your folder yet (⇧⌘D)")
                 }
             }
@@ -339,6 +344,9 @@ private struct StatusDisplay: View {
                     LCDPair(label: "Selected", value: "\(model.selection.count)")
                 }
                 Spacer(minLength: Theme.s2)
+                if model.deletionInProgress {
+                    Silk("Deleting Originals", color: Theme.warning)
+                }
                 if model.isCard {
                     if let link = model.cardLink {
                         LCDPair(label: "Link", value: link.label, color: link.isSlow ? Theme.warning : Theme.lcdText)
@@ -408,7 +416,7 @@ struct SectionHeader: View {
                 CassetteKeyBank(compact: true) {
                     Button("Download Day") { model.enqueue(pending) }
                         .buttonStyle(.compactKey)
-                        .disabled(model.linkLost)
+                        .disabled(model.linkLost || model.deletionBusy)
                         .accessibilityLabel(Text("Download \(title)"))
                 }
             }

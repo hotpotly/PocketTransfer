@@ -7,7 +7,7 @@ import OsmoticCore
 
 extension AppModel {
     func requestDisconnect() {
-        guard !restoringWifi else { return }
+        guard !deletionBusy, !restoringWifi else { return }
         // A card has nothing to release: leave the library, keep the volume mounted.
         if isCard {
             closeCard()
@@ -19,6 +19,7 @@ extension AppModel {
     /// `keepSummary`: leave the "Done: …" line up (the automatic disconnect after downloads shows it
     /// on the cameras screen).
     func disconnect(keepSummary: Bool = false) async {
+        guard !deletionBusy else { return }
         pendingArrivalImport = nil
         arrivalImportActive = false
         if let id = target?.id { arrivalPolicy.suppress(id, at: Date()); arrivalNotifier.remove([id]) }
@@ -127,12 +128,12 @@ extension AppModel {
             liveRenderer.reset()
         }
         log("library: camera link lost — trying to recover")
-        if !recovering { recoverTask = Task { await recoverLink() } }
+        if !deletionBusy && !recovering { recoverTask = Task { await recoverLink() } }
     }
 
     /// "Reconnect" after link recovery gave up.
     func reconnectLink() {
-        guard screen == .library, linkLost, !recovering else { return }
+        guard !deletionBusy, screen == .library, linkLost, !recovering else { return }
         linkGaveUp = false
         recoverTask = Task { await recoverLink() }
     }
@@ -148,7 +149,7 @@ extension AppModel {
     /// The camera went quiet: rejoin its AP if the Mac left it, and re-register a fresh session if
     /// the old one doesn't come back by itself. The file list stays as it is.
     func recoverLink() async {
-        guard !recovering, let t = target, let ssid = joinedCameraSSID, let pass = cameraPassword else { return }
+        guard !deletionBusy, !recovering, let t = target, let ssid = joinedCameraSSID, let pass = cameraPassword else { return }
         recovering = true
         reconnecting = true
         defer { recovering = false; reconnecting = false }

@@ -16,7 +16,7 @@ extension AppModel {
             pendingArrivalImport = nil
             if transfer == nil { arrivalImportActive = false }
         }
-        guard screen == .library, !list.isEmpty, !choosingDestination else { return }
+        guard !deletionBusy, screen == .library, !list.isEmpty, !choosingDestination else { return }
         if transfer != nil { enqueueConfirmed(list); return }
         let generation = connectGeneration
         let volume = cardVolume
@@ -61,7 +61,7 @@ extension AppModel {
 
     func enqueueConfirmed(_ list: [CameraFile]) {
         // Downloads need the camera in playback: never while Live is starting or running.
-        guard !switchingWorkspace, !sessionInControl, workspace == .files else { return }
+        guard !deletionBusy, !switchingWorkspace, !sessionInControl, workspace == .files else { return }
         let fresh = list.filter { !queuedIds.contains($0.id) }
         guard !fresh.isEmpty else { return }
         // Oldest first, so an interrupted run leaves a contiguous, dated set on disk.

@@ -259,3 +259,37 @@
 "Wi-Fi could not be restored. Check network settings." = "未恢复Wi-Fi，请检查网络设置。";
 "Wi-Fi restored. Internet check failed; check VPN or network settings." = "Wi-Fi已恢复，联网检测未通过，请检查VPN或网络设置。";
 "Check Internet" = "重新检测";
+
+"Delete" = "删除";
+
+"Delete Originals" = "删除原素材";
+
+"Deleting Originals" = "正在删除原素材";
+
+"Deletion Result" = "删除结果";
+
+"Delete %lld originals from %@?" = "从%2$@删除%1$lld条原素材？";
+
+"%lld selected originals are not marked as imported." = "其中%lld条尚未标记为已导入。";
+
+"%lld files including companions will be removed." = "包括配套文件在内，共删除%lld个文件。";
+
+"This permanently deletes the selected originals and their companion files from the camera or card. It cannot be undone. Copies already exported to your Mac stay untouched." = "将永久删除相机／卡上选中的原素材及其配套文件，无法撤销。Mac里已导出的副本保持不动。";
+
+"%lld of %lld originals confirmed deleted." = "已确认删除%lld／%lld条原素材。";
+
+"%lld source files removed, including companions." = "已移除%lld个源文件（含配套文件）。";
+
+"Deleted %lld originals." = "已删除%lld条原素材。";
+
+"These originals cannot be identified safely. Nothing was deleted." = "无法安全确认所选原素材的身份，未执行本次删除。";
+
+"The source changed. Reload the library before deleting." = "来源或文件已发生变化，请重新加载素材后再删除。";
+
+"The camera's file list could not be verified. Nothing was deleted." = "无法完整核实相机素材列表，未执行本次删除。";
+
+"The camera is not ready for deletion. Reconnect and try again." = "相机未准备好接受删除操作，请重新连接后再试。";
+
+"The camera refused deletion (code %lld)." = "相机拒绝删除（错误码%lld）。";
+
+"The camera did not confirm deletion. The file may already be gone. Reconnect to check; no retry was sent." = "相机未确认删除结果，文件可能已经删除。请重新连接核对；App未重发删除指令。";

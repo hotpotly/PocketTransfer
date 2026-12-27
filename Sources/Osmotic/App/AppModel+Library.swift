@@ -85,14 +85,14 @@ extension AppModel {
     }
 
     func loadMoreIfNeeded() {
-        guard moreAvailable, !loadingMore, session != nil else { return }
+        guard !deletionBusy, moreAvailable, !loadingMore, session != nil else { return }
         Task { await loadOlderPage() }
     }
 
     /// Fetch one older page; returns how many of its files are not yet downloaded.
     @discardableResult
     private func loadOlderPage() async -> Int {
-        guard moreAvailable, !loadingMore, let s = session else { return 0 }
+        guard !deletionBusy, moreAvailable, !loadingMore, let s = session else { return 0 }
         loadingMore = true
         defer { loadingMore = false }
         let page = await s.nextPage()
@@ -116,13 +116,13 @@ extension AppModel {
         while screen == .library, session === sourceSession, workspace != .camera, moreAvailable, pages < 40 {
             let newOnTop = files.isEmpty || !newFiles.isEmpty
             guard newOnTop, !Task.isCancelled else { break }
-            if transfer != nil || previewFile != nil || choosingDestination || loadingMore {
+            if deletionBusy || transfer != nil || previewFile != nil || choosingDestination || loadingMore {
                 try? await Task.sleep(for: .milliseconds(300))
                 continue
             }
             try? await Task.sleep(for: .milliseconds(400))
             guard screen == .library, session === sourceSession, !Task.isCancelled else { break }
-            if transfer != nil || previewFile != nil || choosingDestination || loadingMore { continue }
+            if deletionBusy || transfer != nil || previewFile != nil || choosingDestination || loadingMore { continue }
             if await loadOlderPage() == 0 { break }
             pages += 1
         }
@@ -181,6 +181,7 @@ extension AppModel {
 
     /// Space bar: preview the selected file (the first, if several).
     func previewSelection() {
+        guard !deletionBusy else { return }
         previewFile = visibleFiles.first { selection.contains($0.id) }
     }
 

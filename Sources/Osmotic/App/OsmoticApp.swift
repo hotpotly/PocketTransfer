@@ -143,6 +143,10 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
     func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
         if ProcessInfo.processInfo.environment["OSMOTIC_DEMO_MANIFEST"] != nil { return .terminateNow }
+        if model?.deletionBusy == true {
+            NSSound.beep()
+            return .terminateCancel
+        }
         // On the cameras screen a Cancel or Disconnect may still be handing the Wi-Fi back. A card
         // over the cable has nothing to hand back, so only a copy in progress is worth asking about.
         guard let model, model.screen != .cameras || model.restoringWifi || model.hasWifiWorkPending else {

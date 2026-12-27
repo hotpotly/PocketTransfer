@@ -99,6 +99,7 @@ extension AppModel {
     }
 
     func ejectCard() {
+        guard !deletionBusy else { return }
         guard let volume = cardVolume, transfer == nil else { return }
         guard canEjectCard else { closeCard(); return }
         do {

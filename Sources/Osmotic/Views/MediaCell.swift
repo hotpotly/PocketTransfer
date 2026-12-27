@@ -50,7 +50,11 @@ struct MediaCell: View {
                 Button("Download") { model.enqueue([file]) }
                     .disabled(model.linkLost || !model.isConnected)
             }
+            Divider()
+            Button("Delete Originals", role: .destructive) { model.requestDeleteOriginals([file]) }
+                .disabled(!model.canDeleteOriginals)
         }
+        .disabled(model.deletionBusy)
         .task(id: file.id) {
             if let hit = model.cachedThumbnail(for: file) { image = hit; return }
             image = await model.thumbnail(for: file)

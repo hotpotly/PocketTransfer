@@ -9,6 +9,7 @@ extension AppModel {
     /// Switch tabs. Leaving Live (to Files or Webcam) always goes back through playback first; entering
     /// it needs a connected Pocket-family camera and no downloads running.
     func setWorkspace(_ w: Workspace) {
+        guard !deletionBusy else { return }
         guard w != workspace, !switchingWorkspace, screen != .connecting else { return }
         if workspace == .camera && (status.recording || controlBusy) {
             controlError = String(localized: "Stop recording before leaving Live.")

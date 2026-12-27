@@ -16,6 +16,10 @@ import Foundation
 final class FakeCamera: @unchecked Sendable {
     let port: UInt16
     private let manifest: [UInt8]
+    private let deletionReplies: [Int?]
+    private let deletionManifest: [UInt8]?
+    private var recordedDeletes: [[UInt8]] = []
+    var deletePayloads: [[UInt8]] { lock.withLock { recordedDeletes } }
     private let olderPage: [UInt8]?
     private let refusePlaybackCommand: Bool
     private let leaveExitsPlayback: Bool
@@ -45,8 +49,10 @@ final class FakeCamera: @unchecked Sendable {
     private var lastClientSeq = 0
     private var seq = 0x2000
 
-    init(manifest: [UInt8], olderPage: [UInt8]? = nil, refusePlaybackCommand: Bool, leaveExitsPlayback: Bool = true) throws {
+    init(manifest: [UInt8], olderPage: [UInt8]? = nil, refusePlaybackCommand: Bool, leaveExitsPlayback: Bool = true, deletionReplies: [Int?] = [0], deletionManifest: [UInt8]? = nil) throws {
         self.manifest = manifest
+        self.deletionReplies = deletionReplies
+        self.deletionManifest = deletionManifest
         self.olderPage = olderPage
         self.refusePlaybackCommand = refusePlaybackCommand
         self.leaveExitsPlayback = leaveExitsPlayback
@@ -174,6 +180,13 @@ final class FakeCamera: @unchecked Sendable {
             streaming = true
             frameNo = 0
             reply(m, [0x00])
+        case (0x00, 0x28):
+            let index = lock.withLock {
+                recordedDeletes.append(m.payload)
+                return recordedDeletes.count - 1
+            }
+            guard playback else { reply(m, [0xD9]); return }
+            if let status = deletionReplies[min(index, deletionReplies.count - 1)] { reply(m, LE.u16(status)) }
         case (0x00, 0x26):
             let p = m.payload
             guard p.count > 4, p[0] == 0x4A else { return }
@@ -182,7 +195,8 @@ final class FakeCamera: @unchecked Sendable {
                 let cursor = p.u32le(10)
                 listQueries.append(ctr)
                 if ctr == 1 { sdCursors.append(cursor) }
-                let sdAnswer = cursor == 1 ? manifest : (olderPage ?? manifest)
+                let current = handshakes > 1 ? (deletionManifest ?? manifest) : manifest
+                let sdAnswer = cursor == 1 ? current : (olderPage ?? current)
                 streamManifest(ctr: ctr, data: ctr == 1 ? sdAnswer : [])
             }
         default:

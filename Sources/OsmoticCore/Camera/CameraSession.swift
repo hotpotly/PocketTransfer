@@ -41,6 +41,7 @@ public final class CameraSession: @unchecked Sendable {
     private var tick = 0
     private var silentTicks = 0
     private var linkLostFired = false
+    private var deletionOutcomeUnknown = false
 
     /// `.media`: playback held, listing and downloads (the proven path). `.capture`: out of playback,
     /// taking capture commands. `.live`: capture plus the live-view stream.
@@ -123,6 +124,87 @@ public final class CameraSession: @unchecked Sendable {
             let fresh = fetchNextPage()
             return (fresh, pagination.moreAvailable)
         }
+    }
+
+    public func deleteOriginals(_ selected: [CameraFile]) async -> MediaDeletionResult {
+        await submit { [self] in
+            var result = MediaDeletionResult()
+            do {
+                guard !deletionOutcomeUnknown else { result.uncertain = true; throw MediaDeletionError.unknown }
+                try MediaDeletion.validate(selected, against: selected)
+                guard !isClosed, mode == .media else { throw MediaDeletionError.unavailable }
+                keepAliveOn = false
+                defer { keepAliveOn = tx.isOpen && !isClosed }
+                tx.close()
+                guard openAndRegister(model: model, subscribe: false), enterPlaybackConfirmed() else {
+                    throw MediaDeletionError.unavailable
+                }
+                let catalog = try deletionCatalog(stores: Set(selected.map(\.storage)))
+                try MediaDeletion.validate(selected, against: catalog)
+                for (index, file) in selected.enumerated() {
+                    guard !isClosed, tracker.playbackReported == true else { throw MediaDeletionError.unavailable }
+                    drainStale()
+                    let sequence = tx.sendDuml(
+                        set: 0, cmd: 0x28, payload: MediaDeletion.payload(handle: file.handle, counter: index + 1),
+                        receiverType: 1, receiverId: 0)
+                    let deadline = Date().addingTimeInterval(10)
+                    var status: Int?
+                    while !isClosed && Date() < deadline {
+                        if let reply = MediaDeletion.replyStatus(in: pump(), sequence: sequence) {
+                            status = reply
+                            break
+                        }
+                    }
+                    guard let status else {
+                        deletionOutcomeUnknown = true
+                        result.uncertain = true
+                        throw MediaDeletionError.unknown
+                    }
+                    guard status == 0 else { throw MediaDeletionError.rejected(status) }
+                    result.deletedIDs.insert(file.id)
+                    log("delete: camera confirmed one original")
+                }
+            } catch {
+                result.failure = error.localizedDescription
+            }
+            return result
+        }
+    }
+
+    private func deletionCatalog(stores: Set<Int>) throws -> [CameraFile] {
+        var catalog: [CameraFile] = []
+        let deadline = Date().addingTimeInterval(180)
+        for store in stores.sorted() {
+            let ctr = store == 0 ? Pagination.sdQueryCtr : Pagination.internalQueryCtr
+            var cursor = store == 0 ? Pagination.newestSd : Pagination.newestInternal
+            var seen = Set<String>()
+            var complete = false
+            for _ in 0..<100 {
+                guard !isClosed, Date() < deadline else { throw MediaDeletionError.incompleteCatalog }
+                drainStale()
+                let raw = runManifestQuery(Pagination.listCommand(ctr: ctr, cursor: cursor),
+                    prime: [Pagination.trigger], timeout: 12)
+                let bytes = ManifestDecoder.manifestBytes(raw, requestCtr: ctr)
+                guard ManifestDecoder.streamsEnded(raw, required: [ctr]), bytes.count >= 4 else {
+                    throw MediaDeletionError.incompleteCatalog
+                }
+                var page = ManifestDecoder.decode(bytes, log: log)
+                let count = ManifestDecoder.countMediaPaths(bytes)
+                guard bytes.u32le(0) == count, count <= ManifestDecoder.countMax, page.count == count else {
+                    throw MediaDeletionError.incompleteCatalog
+                }
+                for i in page.indices { page[i].storage = store; page[i].storageKnown = true }
+                let fresh = page.filter { seen.insert($0.id).inserted }
+                catalog += fresh
+                if ManifestDecoder.hasEndMarker(bytes) || count < Pagination.pageSize { complete = true; break }
+                guard !fresh.isEmpty,
+                    let next = page.map(\.handle).filter({ $0 > 0 && (cursor <= 1 || cursor == Pagination.newestInternal || $0 < cursor) }).min()
+                else { throw MediaDeletionError.incompleteCatalog }
+                cursor = next
+            }
+            guard complete else { throw MediaDeletionError.incompleteCatalog }
+        }
+        return catalog
     }
 
     // ---- camera control (see docs/CONTROL.md) ----------------------------------------------------

@@ -76,6 +76,14 @@ extension AppModel {
             connectionActivity = ProcessInfo.processInfo.beginActivity(
                 options: [.userInitiatedAllowingIdleSystemSleep], reason: "Connected to a camera")
         }
+        let clock = ContinuousClock()
+        let started = clock.now
+        var checkpoint = started
+        func recordTiming(_ phase: String) {
+            let now = clock.now
+            log("connect timing: \(phase)=\(checkpoint.duration(to: now)), total=\(started.duration(to: now))")
+            checkpoint = now
+        }
         do {
             // Remember where the Mac's Wi-Fi was, to return there afterwards.
             if location.isUndetermined { await location.request() }
@@ -84,9 +92,12 @@ extension AppModel {
             if let stale = Preferences.pendingCameraSSID, previousSSID == stale { previousSSID = Preferences.pendingRestoreSSID }
             log("wifi: current network \(previousSSID.map(redactedSSID) ?? "unknown (no Location permission or not on Wi-Fi)")")
 
+            recordTiming("preparation")
+
             // 1. Bluetooth + pairing → the camera's own Wi-Fi credentials.
             let (ssid, password) = try await pairAndGetCredentials(t)
             try live()
+            recordTiming("bluetooth-pairing")
             cameraPassword = password
             // Already sitting on the camera's AP (a previous run)? Then that is not "home".
             if previousSSID == ssid { previousSSID = nil }
@@ -110,6 +121,8 @@ extension AppModel {
             Preferences.pendingCameraSideIP = joined.ip
             try live()
 
+            recordTiming("wifi")
+
             // 3. Datalink: register, playback, newest page.
             stage = .datalink
             stageDetail = String(localized: "Reading the camera’s card…")
@@ -126,12 +139,15 @@ extension AppModel {
                     ))
             }
 
+            recordTiming("datalink")
+
             // 4. Library.
             stage = .library
             stageDetail =
                 result.files.isEmpty ? String(localized: "The card is empty") : String(localized: "\(result.files.count) files")
             let resolved = await http.resolveStorage(result.files, singleSdStorage: result.model.singleSdStorage)
             try live()
+            recordTiming("storage-resolution")
             files = resolved
             moreAvailable = result.moreAvailable
             refreshDownloaded()
@@ -141,6 +157,7 @@ extension AppModel {
                     modelName: result.model.name, lastConnected: Date()))
             refreshSavedCameras()
             screen = .library
+            recordTiming("library-visible")
             log("library: \(files.count) files on screen, more=\(moreAvailable)")
             if pendingArrivalImport == t.id {
                 await finishArrivalConnection(id: t.id, generation: gen)

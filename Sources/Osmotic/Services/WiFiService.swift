@@ -57,28 +57,28 @@ enum WiFiService {
     ) async throws -> Joined {
         guard let iface = CWWiFiClient.shared().interface(), let name = iface.interfaceName else { throw JoinError.noInterface }
         if !iface.powerOn() { try? iface.setPower(true); try await Task.sleep(for: .seconds(2)) }
-        let deadline = Date().addingTimeInterval(timeout)
+        let clock = ContinuousClock()
+        let started = clock.now
+        let deadline = started.advanced(by: .seconds(timeout))
         var attempt = 0
         let ipBefore = ipv4Address(name)
         log("wifi: joining \"\(ssid)\" on \(name) (password \(password.count) chars, ip before \(ipBefore ?? "none"))")
 
-        /// On the camera's AP — not merely on some network whose router also answers at 192.168.2.1.
         func onCameraNetwork() -> Bool {
-            guard reachable(name) else { return false }
-            // With the name readable, the network details are too: an open network is never the camera.
-            if let current = iface.ssid() { return current == ssid && iface.security() != .none }
-            // Name hidden (no Location permission): trust it only if the address actually changed,
-            // or the Mac wasn't on a 192.168.2.x network to begin with.
-            guard let ip = ipv4Address(name) else { return false }
-            guard let ipBefore else { return true }
-            return !ipBefore.hasPrefix("192.168.2.") || ip != ipBefore
+            guard WiFiJoinPolicy.mayProbeCamera(
+                currentSSID: iface.ssid(), cameraSSID: ssid, secured: iface.security() != .none,
+                ip: ipv4Address(name), previousIP: ipBefore)
+            else { return false }
+            return TCPProbe.connect(ip: cameraIP, port: 80, timeout: 1.0, interfaceName: name)
         }
 
-        if iface.ssid() == ssid && reachable(name) {
-            log("wifi: already on \(ssid)")
+        try Task.checkCancellation()
+        if onCameraNetwork() {
+            try Task.checkCancellation()
+            log("wifi: camera already reachable")
             return Joined(interface: name, ip: ipv4Address(name))
         }
-        while Date() < deadline {
+        while clock.now < deadline {
             try Task.checkCancellation()
             attempt += 1
             var associated = false
@@ -100,20 +100,27 @@ enum WiFiService {
             // networksetup needs no scan, so it covers SSIDs the scan hides from us. It takes the password
             // as an argument, briefly visible to other local users in `ps` (CWE-214) — so only after
             // CoreWLAN has had a few tries (on the Pocket 3 it joins on the first).
-            if !associated && attempt >= 4 {
+            let fallbackAttempted = !associated && attempt >= 4 && clock.now < deadline
+            if fallbackAttempted {
                 let out = runNetworksetup(["-setairportnetwork", name, ssid, password])
                 log("wifi: networksetup join → \(out.isEmpty ? "ok" : out)")
             }
-            // Wait for DHCP and the camera's web server.
-            for _ in 0..<8 {
-                try Task.checkCancellation()
-                if onCameraNetwork() {
+            try Task.checkCancellation()
+            let waitForReadiness = WiFiJoinPolicy.shouldWaitForReadiness(
+                associated: associated, fallbackAttempted: fallbackAttempted, alreadyOnCamera: iface.ssid() == ssid)
+            if waitForReadiness {
+                let ready = try await WiFiJoinPolicy.waitUntilReady(
+                    until: min(deadline, clock.now.advanced(by: WiFiJoinPolicy.readinessWindow)),
+                    isReady: onCameraNetwork)
+                if ready {
                     let ip = ipv4Address(name)
-                    log("wifi: camera reachable at \(cameraIP) (ssid \(iface.ssid() ?? "hidden"), ip \(ip ?? "?"))")
+                    log("wifi: camera reachable after \(started.duration(to: clock.now)) (attempt \(attempt))")
                     checkRoute(expected: name)
+                    try Task.checkCancellation()
                     return Joined(interface: name, ip: ip)
                 }
-                try await Task.sleep(for: .seconds(1))
+            } else {
+                try await clock.sleep(until: min(deadline, clock.now.advanced(by: WiFiJoinPolicy.retryDelay)))
             }
         }
         throw JoinError.timedOut(ssid)
